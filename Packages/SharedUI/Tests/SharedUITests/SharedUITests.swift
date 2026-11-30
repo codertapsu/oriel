@@ -57,4 +57,13 @@ struct SharedUITests {
         panel.allowsKey = true
         #expect(panel.canBecomeKey)
     }
+
+    /// The folder panel starts in the user's own Pictures or Movies folder, from the account's home folder, which a
+    /// sandboxed app's `FileManager` does not name (App Store edition, PLAN §19.1).
+    @Test func theFolderPanelStartsInTheUsersOwnFolder() throws {
+        let pictures = try #require(SaveFolderPanel.userFolder(named: "Pictures"))
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        #expect(pictures.standardizedFileURL == home.appending(path: "Pictures", directoryHint: .isDirectory).standardizedFileURL)
+        #expect(pictures.hasDirectoryPath)
+    }
 }
