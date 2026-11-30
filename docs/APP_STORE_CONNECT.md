@@ -10,22 +10,22 @@ Labels are as of November 2026, and Apple renames buttons now and then. When App
 
 ## The order, and where things stand
 
-| Step | What | Who can do it | Where | State on 2026-11-13 |
+| Step | What | Who can do it | Where | State on 2026-11-30 |
 |---|---|---|---|---|
 | 1 | The membership is active | Account Holder | developer.apple.com/account | Active; renewal date 2027-01-25 ([APPLE_ACCOUNT.md](APPLE_ACCOUNT.md)) |
 | 2 | Paid Apps agreement, tax forms, bank account | Account Holder | App Store Connect → Business | Done: the Paid Apps and Free Apps agreements are active until 2027-01-24; the tax forms and the bank account are active |
 | 3.2 | Register this Mac as one of the team's devices | Account Holder or Admin | Certificates, Identifiers & Profiles → Devices | Done |
 | 3.3 | App ID `com.codertapsu.oriel` with iCloud | Xcode, automatically | Certificates, Identifiers & Profiles | Done, by the first archive |
-| 3.4 | Signed archive | Anyone on the team | This Mac | 1.0.0 (141); 1.0.0 (134) before it |
+| 3.4 | Signed archive | Anyone on the team | This Mac | 1.0.0 (148); 1.0.0 (141) and (134) before it |
 | 4 | Create the app record | Account Holder, Admin, App Manager | App Store Connect → Apps → + | Done: Oriel: Screenshot & Translate, Apple ID 6829796484 |
 | 5 | App Information: subtitle, category, age rating, privacy policy | Account Holder, Admin, App Manager | App Information | Done |
 | 6 | Pricing and Availability | Account Holder, Admin, App Manager | Pricing and Availability | Done |
 | 7 | App Privacy | Account Holder, Admin, App Manager | App Privacy | Done |
 | 8 | Oriel Pro, the in-app purchase | Account Holder, Admin, App Manager, Developer, Marketing | Monetization → In-App Purchases | Done; Waiting for Review with the version |
 | 9, 10 | Screenshots, and the 1.0.0 version page: text, review information | Account Holder, Admin, App Manager, Marketing | macOS App → 1.0 | Done |
-| 11 | Upload the build | Anyone with the archive and the team in Xcode | `make appstore-upload`, or Xcode's Organizer | 1.0.0 (134), then 1.0.0 (141) on 2026-11-13 |
-| 12 | Test in TestFlight | Account Holder, Admin, App Manager | TestFlight | 1.0.0 (141) is there, Ready to Submit; run QA items 49–53 on it |
-| 13 | Submit for review, with Oriel Pro | Account Holder, Admin, App Manager | The version page | 1.0.0 (134) rejected on 2026-11-12; 1.0.0 (141) resubmitted on 2026-11-13, Waiting for Review |
+| 11 | Upload the build | Anyone with the archive and the team in Xcode | `make appstore-upload`, or Xcode's Organizer | 1.0.0 (134); 1.0.0 (141) on 2026-11-13; 1.0.0 (148) on 2026-11-30 |
+| 12 | Test in TestFlight | Account Holder, Admin, App Manager | TestFlight | 1.0.0 (148) is there, Ready to Submit; run QA items 49–53 on it |
+| 13 | Submit for review, with Oriel Pro | Account Holder, Admin, App Manager | The version page | 1.0.0 (134) rejected on 2026-11-12; 1.0.0 (141) asked about again on 2026-11-25; 1.0.0 (148) resubmitted on 2026-11-30, Waiting for Review |
 
 The step numbers are this guide's section numbers.
 
@@ -307,7 +307,7 @@ In the record: **macOS App** → the version in **Prepare for Submission**.
 | Support URL | <https://codertapsu-web.web.app/oriel/support> | Required; must show real contact details |
 | Marketing URL | <https://codertapsu-web.web.app/> | Optional |
 | Copyright | **2026 Hoàng Duy Khánh** | The year rights were obtained, then the owner; App Store Connect adds © |
-| Build | **1.0.0 (141)**, after step 11; it replaced 1.0.0 (134) after App Review's first review | — |
+| Build | **1.0.0 (148)**, after step 11; it replaced 1.0.0 (141), which had replaced 1.0.0 (134) | — |
 | In-App Purchases and Subscriptions | **Oriel Pro** (step 8) | — |
 | App Review Information: Sign-in required | **Off** | Oriel has no account |
 | App Review Information: Contact | Your first and last name, phone in international format (**+84** and the number), and the support email | Required; not shown to customers |
@@ -435,7 +435,7 @@ To check the App Store signing without uploading, export a signed package instea
 
 ### When App Review rejects or asks
 
-This is the procedure that answered the first rejection, on 2026-11-13, with each screen as App Store Connect showed it. The rejection, Apple's message and the reply are in `docs/reports/09-app-review.md`.
+This is the procedure that answered App Review twice, on 2026-11-13 and 2026-11-30, with each screen as App Store Connect showed it. Apple's messages and the replies are in `docs/reports/09-app-review.md` and `docs/reports/10-app-review-again.md`.
 
 **1. Read the rejection.**
 1. App Store Connect → **Apps** → Oriel → **Distribution**. The version reads **1.0 Rejected**; click it, then **View Submission**. The other way in: in the sidebar under **General**, click **App Review**, then the submission.
@@ -513,8 +513,8 @@ This is the procedure that answered the first rejection, on 2026-11-13, with eac
 | Support | <https://codertapsu-web.web.app/oriel/support> |
 | Terms | <https://codertapsu-web.web.app/oriel/terms> |
 | Copyright | 2026 Hoàng Duy Khánh |
-| Version and build | 1.0.0 (141), tag `v1.0.0`; 1.0.0 (134), the first upload, was rejected on 2026-11-12 |
-| Archive | `dist/Oriel-AppStore.xcarchive` from `make appstore-archive`; build 141's is kept in `~/Library/Developer/Xcode/Archives/2026-11-13/` |
+| Version and build | 1.0.0 (148), tag `v1.0.0`; 1.0.0 (134) was rejected on 2026-11-12, and App Review asked again about 1.0.0 (141) on 2026-11-25 |
+| Archive | `dist/Oriel-AppStore.xcarchive` from `make appstore-archive`; each upload's is kept in `~/Library/Developer/Xcode/Archives/<date>/` (141: 2026-11-13; 148: 2026-11-30) |
 | Registered device | MacBook Pro M4 Pro, Provisioning UDID `00006040-000211A13AEA801C` (registered; step 3.2) |
 
 ## References

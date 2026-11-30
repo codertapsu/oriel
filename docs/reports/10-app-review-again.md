@@ -1,6 +1,6 @@
 # 10 — App Review asks again about two entitlements (release 1.0.0)
 
-2026-11-30 · macOS 27.2.1 (26B131) · Xcode 27.2 (27B52). App Review looked at the App Store edition's 1.0.0 (141), which answered its first review (report 09), on 2026-11-25. It asked again what two entitlements are for: submission `20f64cbb-45d2-4c25-a567-a4a96cdc4000`, reviewed on a 15-inch MacBook Air (M3, 2024). This report covers what Apple said, read in App Store Connect; why another explanation would not do; what changed in build 148; and the reply. Plan 2.14 records it.
+2026-11-30 · macOS 27.2.1 (26B131) · Xcode 27.2 (27B52). App Review looked at the App Store edition's 1.0.0 (141), which answered its first review (report 09), on 2026-11-25. It asked again what two entitlements are for: submission `20f64cbb-45d2-4c25-a567-a4a96cdc4000`, reviewed on a 15-inch MacBook Air (M3, 2024). This report covers what Apple said, read in App Store Connect; why another explanation would not do; what changed in build 148; the reply; and the resubmission of build 148 on 2026-11-30. Plan 2.14 records it.
 
 ## What App Review said
 
@@ -54,7 +54,7 @@ The message has no attachment.
 
 ## The reply to App Review
 
-To post under the 2026-11-25 message after choosing build 148:
+Posted under the 2026-11-25 message on 2026-11-30 at 14:12, after choosing build 148:
 
 > Hello,
 >
@@ -70,11 +70,30 @@ To post under the 2026-11-25 message after choosing build 148:
 
 The review notes on the version page get the same paragraph (`docs/APP_STORE_CONNECT.md` step 10), in place of the one about the two entitlements.
 
+## The resubmission
+
+On 2026-11-30, following `docs/APP_STORE_CONNECT.md` → "When App Review rejects or asks":
+
+1. **The Developer ID edition first.**
+   - The release script built 1.0.0 (148) from the docs commit, with the tag moved there. It was notarized, stapled and checked.
+   - `v1.0.0` and `main` were pushed. The tag's message has the disk image's checksum and the notarization IDs.
+2. **Archive and upload.**
+   - `make appstore-archive` from the same commit, after clearing the intermediate build products but not `dist/`.
+   - The archive is 1.0.0 (148), has both slices, and its signed entitlements have no `assets.*`. `scripts/verify-appstore.sh` passed.
+   - A copy is in `~/Library/Developer/Xcode/Archives/2026-11-30/`.
+   - `make appstore-upload` signed it for the App Store and uploaded it: "Upload succeeded" at 14:07. This was the target's first upload.
+3. **TestFlight:** 1.0.0 (148) was **Ready to Submit** within three minutes.
+4. **The version page:**
+   - Under **Build**, 1.0.0 (141) was deleted and 1.0.0 (148) added.
+   - The review notes became `docs/APP_STORE_CONNECT.md` step 10's text, with the paragraph on saving files in place of the one on the two entitlements: 1,425 characters, 2,575 left.
+   - Before the change, the notes were exactly the guide's previous text (1,184 characters), so nothing added by hand was lost.
+   - **Save** turned the version to **Prepare for Submission**.
+5. **The reply** above, posted at 14:12 with **Reply to App Review**.
+6. **Update Review**, then **Resubmit to App Review**, at 14:13. The submission, the version 1.0 with 1.0.0 (148) and Oriel Pro are **Waiting for Review**.
+
 ## What remains
 
-These steps publish, so they wait for the go-ahead. `docs/APP_STORE_CONNECT.md` → "When App Review rejects or asks" describes each one:
-
-1. Upload build 148: `make appstore-upload`.
-2. On the version page, put 1.0.0 (148) in place of 141 and replace the review notes' entitlements paragraph with the one above. Then **Save**.
-3. Post the reply above, then **Update Review** and **Resubmit to App Review**.
-4. Push `main` and the moved `v1.0.0` tag.
+1. **App Review's decision.** It comes by email and in App Store Connect. The previous review came 12 days after the resubmission.
+2. **If approved:** release is manual, so the version waits in **Pending Developer Release**; click **Release This Version** (`docs/APP_STORE_CONNECT.md` step 14).
+3. **If rejected or asked again:** follow `docs/APP_STORE_CONNECT.md` → "When App Review rejects or asks", and record the round in a new report.
+4. **QA item 51** on the App Store edition, when convenient: the folder questions at the first save and the first recording.
