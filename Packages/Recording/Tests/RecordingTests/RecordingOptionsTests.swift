@@ -59,7 +59,7 @@ struct RecordingOptionsTests {
             #expect(options.cameraBubble)
             #expect(options.clickRings)
             #expect(options.keystrokes)
-            #expect(options.outputFolder.path == "/tmp/Oriel Movies")
+            #expect(options.outputFolder?.path == "/tmp/Oriel Movies")
             #expect(options.gif == GIFExportOptions(frameRate: 15, maxWidth: 640))
         }
     }
@@ -76,25 +76,24 @@ struct RecordingOptionsTests {
         }
     }
 
-    @Test func expandsTheHomeFolderAndFallsBackToTheDefault() {
+    @Test func expandsTheHomeFolderAndFallsBackToTheDefault() throws {
         let home = FileManager.default.homeDirectoryForCurrentUser.path(percentEncoded: false)
-        let movies = RecordingOptions.folder(fromPath: "~/Movies").path(percentEncoded: false)
+        let movies = try #require(RecordingOptions.folder(fromPath: "~/Movies")).path(percentEncoded: false)
         #expect(movies.hasPrefix(home.hasSuffix("/") ? String(home.dropLast()) : home))
         #expect(movies.hasSuffix("Movies") || movies.hasSuffix("Movies/"))
         #expect(RecordingOptions.folder(fromPath: "  ") == AppPaths.recordings)
         #expect(RecordingOptions.folder(fromPath: "") == AppPaths.recordings)
     }
 
-    /// The App Store edition keeps recordings out of its container: Movies/Oriel by default, else the folder its
-    /// bookmark opens; a bare path opens nothing in the sandbox (App Review Guidelines 2.4.5(i)).
-    @Test func theAppStoreEditionRecordsIntoMovies() {
-        let folder = RecordingOptions.folder(fromPath: "", bookmark: nil, sandboxed: true)
-        #expect(folder == RecordingOptions.moviesFolder)
-        #expect(folder.lastPathComponent == "Oriel")
-        #expect(folder.deletingLastPathComponent().lastPathComponent == "Movies")
-        #expect(!folder.path(percentEncoded: false).contains("/Library/Containers/"))
-        #expect(RecordingOptions.folder(fromPath: "/tmp/elsewhere", sandboxed: true) == RecordingOptions.moviesFolder)
+    /// The App Store edition records only into the folder the user chose, through its bookmark: no default, since its
+    /// container is not for the user's files and it has no entitlement for Movies, and a bare path opens nothing in the
+    /// sandbox, so the first recording asks (App Review Guidelines 2.4.5(i)).
+    @Test func theAppStoreEditionRecordsOnlyIntoAFolderTheUserChose() {
+        #expect(RecordingOptions.folder(fromPath: "", bookmark: nil, sandboxed: true) == nil)
+        #expect(RecordingOptions.folder(fromPath: "/tmp/elsewhere", sandboxed: true) == nil)
+        #expect(RecordingOptions.folder(fromPath: "/tmp/elsewhere", bookmark: Data("not a bookmark".utf8), sandboxed: true) == nil)
         #expect(RecordingOptions.folder(fromPath: "", sandboxed: false) == AppPaths.recordings)
+        #expect(RecordingOptions(outputFolder: nil).outputFolder == nil)
     }
 
     @Test func everySettingNameSharesThePanePrefix() {

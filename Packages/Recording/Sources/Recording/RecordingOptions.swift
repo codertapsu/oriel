@@ -23,7 +23,8 @@ nonisolated struct RecordingOptions: Sendable, Equatable {
     var remembersClicks: Bool
     /// What the camera bubble shows behind the person; `.unchanged` when the Mac cannot run the effect.
     var cameraBackground: CameraBackground
-    var outputFolder: URL
+    /// Where the movie goes; nil in the App Store edition until the user has chosen a folder (`folder(fromPath:)`).
+    var outputFolder: URL?
     var gif: GIFExportOptions
 
     init(
@@ -39,7 +40,7 @@ nonisolated struct RecordingOptions: Sendable, Equatable {
         keystrokes: Bool = false,
         remembersClicks: Bool = true,
         cameraBackground: CameraBackground = .unchanged,
-        outputFolder: URL = AppPaths.recordings,
+        outputFolder: URL? = AppPaths.recordings,
         gif: GIFExportOptions = GIFExportOptions()
     ) {
         self.preset = preset
@@ -90,23 +91,16 @@ nonisolated struct RecordingOptions: Sendable, Equatable {
         )
     }
 
-    /// The configured folder, or `AppPaths.recordings` when none is set. `~` is expanded. In the App Store edition the
-    /// configured folder comes from its bookmark and the default is Movies/Oriel: there `AppPaths.recordings` lies in
-    /// the container, which is not for the user's files (App Review Guidelines 2.4.5(i), PLAN §19.1).
-    static func folder(fromPath path: String, bookmark: Data? = nil, sandboxed: Bool = Sandbox.isActive) -> URL {
+    /// The configured folder, or `AppPaths.recordings` when none is set. `~` is expanded. In the App Store edition only
+    /// the folder the user chose opens, through its bookmark, and there is no default: `AppPaths.recordings` lies in the
+    /// container, which is not for the user's files, and the edition has no entitlement for Movies (App Review
+    /// Guidelines 2.4.5(i), PLAN §19.1). Nil there until the user has chosen one, which the first recording asks for.
+    static func folder(fromPath path: String, bookmark: Data? = nil, sandboxed: Bool = Sandbox.isActive) -> URL? {
         if sandboxed {
-            return bookmark.flatMap(FolderBookmark.resolve) ?? moviesFolder
+            return bookmark.flatMap(FolderBookmark.resolve)
         }
         let trimmed = path.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return AppPaths.recordings }
         return URL(filePath: (trimmed as NSString).expandingTildeInPath, directoryHint: .isDirectory)
-    }
-
-    /// Movies/Oriel at its real path, which `com.apple.security.assets.movies.read-write` opens. In the sandbox the
-    /// Movies folder FileManager names is a link inside the container, which Settings and Finder would show.
-    static var moviesFolder: URL {
-        let movies = FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask).first
-            ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: "Movies", directoryHint: .isDirectory)
-        return movies.resolvingSymlinksInPath().appending(path: "Oriel", directoryHint: .isDirectory)
     }
 }

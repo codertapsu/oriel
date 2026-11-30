@@ -166,7 +166,8 @@ final class FeatureHub: CaptureActionHandling {
             await recording.stop()
             return
         }
-        guard let region = await capture.selectRegion(prompt: "Select the area to record") else { return }
+        guard await recording.ensureOutputFolder(),
+              let region = await capture.selectRegion(prompt: "Select the area to record") else { return }
         await start(.region(region.rect, displayID: region.displayID))
     }
 
@@ -176,7 +177,8 @@ final class FeatureHub: CaptureActionHandling {
             await recording.stop()
             return
         }
-        guard let window = await capture.selectWindow(prompt: "Click the window to record") else { return }
+        guard await recording.ensureOutputFolder(),
+              let window = await capture.selectWindow(prompt: "Click the window to record") else { return }
         await start(.window(window.windowID))
     }
 
@@ -185,6 +187,7 @@ final class FeatureHub: CaptureActionHandling {
             await recording.stop()
             return
         }
+        guard await recording.ensureOutputFolder() else { return }
         let display = ScreenLocator.screenUnderMouse.flatMap(ScreenLocator.displayID(of:)) ?? CGMainDisplayID()
         await start(.display(display))
     }

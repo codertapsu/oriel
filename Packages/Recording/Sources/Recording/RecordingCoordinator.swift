@@ -86,6 +86,22 @@ public final class RecordingCoordinator {
         }
     }
 
+    /// Whether recordings have a folder to go to. In the App Store edition the first recording asks for one with the
+    /// standard open panel, starting in Movies, and keeps it as a bookmark (PLAN §19.1); call this before the user
+    /// selects what to record. False when the user cancels.
+    public func ensureOutputFolder() async -> Bool {
+        if RecordingOptions(settings: settings).outputFolder != nil {
+            return true
+        }
+        guard let folder = await SaveFolderPanel.choose(
+            message: "Choose where Oriel saves your recordings. You can change it in Settings → Recording.",
+            startingIn: "Movies"
+        ) else { return false }
+        settings[RecordingSettingKeys.outputFolder] = folder.path(percentEncoded: false)
+        settings[RecordingSettingKeys.outputFolderBookmark] = FolderBookmark.make(for: folder)
+        return true
+    }
+
     /// Pauses a running recording or resumes a paused one; does nothing otherwise.
     public func togglePause() async {
         guard let current else { return }
@@ -146,9 +162,11 @@ public final class RecordingCoordinator {
     // MARK: Starting
 
     private func begin(_ target: RecordingTarget) async throws -> ActiveRecording {
+        guard await ensureOutputFolder() else { throw RecordingError.noOutputFolder }
         try await requireScreenRecording()
         let (options, features) = await resolveOptions()
-        let storage = RecordingStorage(outputFolder: options.outputFolder)
+        guard let outputFolder = options.outputFolder else { throw RecordingError.noOutputFolder }
+        let storage = RecordingStorage(outputFolder: outputFolder)
         try storage.prepare()
         let resolved = try await CaptureTargetResolver.resolve(target, in: Self.shareableContent())
         let captureRect = ScreenLocator.cocoaRect(fromCG: resolved.geometry.captureRect)

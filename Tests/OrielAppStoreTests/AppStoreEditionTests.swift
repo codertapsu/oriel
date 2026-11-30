@@ -41,16 +41,14 @@ struct AppStoreEditionTests {
         #expect(!PermissionKind.accessibility.isRequired)
     }
 
-    /// Guideline 2.4.5(i): recordings go where the user can find them, not into the container. Movies/Oriel by default,
-    /// through its entitlement, at its real path; captures go to Pictures/Oriel the same way.
+    /// Guideline 2.4.5(i): recordings go only to a folder the user chose, never into the container; there is none
+    /// until the user chooses one.
     @Test func itSavesTheUsersFilesOutsideItsContainer() {
         #expect(Entitlements.value(of: "com.apple.security.assets.pictures.read-write") as? Bool == true)
         #expect(Entitlements.value(of: "com.apple.security.assets.movies.read-write") as? Bool == true)
         let container = NSHomeDirectory()
         #expect(container.contains("/Library/Containers/"), "the test host runs in the sandbox")
-        let movies = RecordingOptions.folder(fromPath: "").path(percentEncoded: false)
-        #expect(!movies.hasPrefix(container), "\(movies)")
-        #expect(movies.hasSuffix("/Movies/Oriel/") || movies.hasSuffix("/Movies/Oriel"), "\(movies)")
+        #expect(RecordingOptions.folder(fromPath: "") == nil, "no recordings folder until the user chooses one")
     }
 
     /// The privacy manifest App Store Connect checks: no tracking, nothing collected, and a reason for each

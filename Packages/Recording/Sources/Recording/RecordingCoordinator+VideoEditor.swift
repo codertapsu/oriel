@@ -13,8 +13,7 @@ public extension RecordingCoordinator {
         panel.canChooseDirectories = false
         panel.message = "Choose a movie to edit."
         panel.prompt = "Open"
-        let folder = RecordingOptions(settings: settings).outputFolder
-        if FileManager.default.fileExists(atPath: folder.path) {
+        if let folder = RecordingOptions(settings: settings).outputFolder, FileManager.default.fileExists(atPath: folder.path) {
             panel.directoryURL = folder
         }
         NSApplication.shared.activate()

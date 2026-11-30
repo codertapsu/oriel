@@ -3,7 +3,7 @@ import Foundation
 import OrielCore
 
 /// Where a recording's files live: the segments in a scratch folder on the output folder's volume, the finished
-/// movie in the output folder (`AppPaths.recordings` unless settings name another).
+/// movie in the output folder (`RecordingOptions.folder(fromPath:)`).
 nonisolated struct RecordingStorage: Sendable {
     /// Recording does not start with less free space than this on the output folder's volume.
     static let minimumFreeBytes: Int64 = 512 * 1024 * 1024

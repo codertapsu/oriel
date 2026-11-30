@@ -15,6 +15,8 @@ public nonisolated enum RecordingError: LocalizedError, Sendable, Equatable {
     case emptyArea
     /// The disk holding the recordings folder is (nearly) full.
     case insufficientStorage
+    /// The App Store edition has no folder for recordings: the user has not chosen one.
+    case noOutputFolder
     /// Capture stopped before any frame was written.
     case nothingRecorded
     /// ScreenCaptureKit refused or stopped the stream.
@@ -30,6 +32,7 @@ public nonisolated enum RecordingError: LocalizedError, Sendable, Equatable {
         case .windowNotFound: "The window to record is not on screen."
         case .emptyArea: "The area to record is empty."
         case .insufficientStorage: "There is not enough free disk space to record."
+        case .noOutputFolder: "Choose a folder for recordings in Settings → Recording."
         case .nothingRecorded: "Nothing was recorded."
         case let .streamFailed(message): "Recording failed: \(message)"
         case let .exportFailed(message): "The movie could not be saved: \(message)"

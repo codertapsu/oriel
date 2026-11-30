@@ -35,7 +35,7 @@ struct RecordingErrorTests {
 
     @Test(arguments: [
         RecordingError.alreadyRecording, .displayNotFound, .windowNotFound, .emptyArea, .insufficientStorage,
-        .nothingRecorded, .streamFailed("x"), .exportFailed("y"),
+        .noOutputFolder, .nothingRecorded, .streamFailed("x"), .exportFailed("y"),
     ])
     func everyErrorExplainsItself(error: RecordingError) {
         #expect(!(error.errorDescription ?? "").isEmpty)

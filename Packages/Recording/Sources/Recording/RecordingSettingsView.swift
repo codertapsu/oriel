@@ -112,21 +112,28 @@ struct RecordingSettingsView: View {
         let folder = RecordingOptions.folder(fromPath: settings[Keys.outputFolder], bookmark: settings[Keys.outputFolderBookmark])
         return Section("Saving") {
             LabeledContent("Save recordings to") {
-                Text(folderName(folder))
+                Text(folder.map(folderName) ?? "Not chosen yet")
                     .lineLimit(1)
                     .truncationMode(.middle)
-                    .help(folder.path(percentEncoded: false))
+                    .help(folder?.path(percentEncoded: false) ?? "")
+            }
+            if folder == nil {
+                Text("Oriel asks for a folder the first time you record.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
             HStack {
                 Button("Choose…") { isChoosingFolder = true }
-                Button("Show in Finder") {
-                    _ = try? AppPaths.ensureDirectory(folder)
-                    NSWorkspace.shared.activateFileViewerSelecting([folder])
+                if let folder {
+                    Button("Show in Finder") {
+                        _ = try? AppPaths.ensureDirectory(folder)
+                        NSWorkspace.shared.activateFileViewerSelecting([folder])
+                    }
                 }
-                if Sandbox.isActive ? settings[Keys.outputFolderBookmark] != nil : !settings[Keys.outputFolder].isEmpty {
+                // The App Store edition has no default folder to go back to.
+                if !Sandbox.isActive, !settings[Keys.outputFolder].isEmpty {
                     Button("Use Default Folder") {
                         settings.reset(Keys.outputFolder)
-                        settings.reset(Keys.outputFolderBookmark)
                     }
                 }
             }
@@ -146,12 +153,9 @@ struct RecordingSettingsView: View {
         }
     }
 
-    /// The App Store edition's default as Movies/Oriel, else the folder's path with `~`.
+    /// The folder's path with `~`.
     private func folderName(_ folder: URL) -> String {
-        if Sandbox.isActive, settings[Keys.outputFolderBookmark] == nil {
-            return "Movies/Oriel"
-        }
-        return (folder.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath
+        (folder.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath
     }
 
     private var gifSection: some View {
