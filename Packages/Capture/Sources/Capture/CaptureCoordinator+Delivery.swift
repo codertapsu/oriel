@@ -107,14 +107,36 @@ extension CaptureCoordinator {
         }
     }
 
+    /// Saves to the default folder and says which. In the App Store edition the first save asks for the folder.
     func saveShowingToast(_ result: CaptureResult) {
+        guard defaultFolder != nil else {
+            Task { await chooseFolderAndSave(result) }
+            return
+        }
+        saveShowingToast(result, to: nil)
+    }
+
+    private func saveShowingToast(_ result: CaptureResult, to folder: URL?) {
         do {
-            let url = try save(result, to: nil)
+            let url = try save(result, to: folder)
             Toast.show("Saved to \(url.deletingLastPathComponent().lastPathComponent)", symbol: "square.and.arrow.down")
         } catch {
             log.error("Saving failed: \(error.localizedDescription, privacy: .private)")
             Toast.show("The capture could not be saved", symbol: "exclamationmark.triangle")
         }
+    }
+
+    /// The App Store edition's first save: asks where captures go with the standard open panel, starting in Pictures,
+    /// keeps the folder as a bookmark for the saves after it, and saves this capture there. Cancelled, nothing is
+    /// saved; the capture stays on the clipboard and in the history.
+    private func chooseFolderAndSave(_ result: CaptureResult) async {
+        guard let folder = await SaveFolderPanel.choose(
+            message: "Choose where Oriel saves your captures. You can change it in Settings → Capture.",
+            startingIn: "Pictures"
+        ) else { return }
+        settings[CaptureSettings.saveFolder] = folder.path
+        settings[CaptureSettings.saveFolderBookmark] = FolderBookmark.make(for: folder)
+        saveShowingToast(result, to: folder)
     }
 
     /// Opens the editor, or shows Quick Access when the app has not connected one.

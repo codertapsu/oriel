@@ -91,6 +91,11 @@ struct CaptureSettingsView: View {
                     Button("Choose…", action: chooseFolder)
                 }
             }
+            if !hasFolder {
+                Text("Oriel asks for a folder the first time you save a capture.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             TextField("File name", text: settings.binding(CaptureSettings.filenameTemplate))
             Text("\(FilenameTemplate.tokens.joined(separator: " ")) · for example “\(preview)”")
                 .font(.caption)
@@ -128,8 +133,15 @@ struct CaptureSettingsView: View {
             : "Capture Text copies what it reads, keeping its lines. Hold ⇧ while selecting to edit it first."
     }
 
+    /// Whether captures have a folder: always outside the sandbox, where the Desktop is the default; in the App Store
+    /// edition once the user has chosen one, kept as a bookmark.
+    private var hasFolder: Bool {
+        !Sandbox.isActive || settings[CaptureSettings.saveFolderBookmark] != nil
+    }
+
     private var folderName: String {
-        guard let path = settings[CaptureSettings.saveFolder] else { return Sandbox.isActive ? "Pictures/Oriel" : "Desktop" }
+        guard hasFolder else { return "Not chosen yet" }
+        guard let path = settings[CaptureSettings.saveFolder] else { return "Desktop" }
         return (path as NSString).abbreviatingWithTildeInPath
     }
 

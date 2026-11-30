@@ -84,6 +84,18 @@ struct CaptureCoordinatorTests {
         }
     }
 
+    /// The App Store edition saves only to the folder the user chose, through its bookmark: no Desktop, no Pictures
+    /// and no container to fall back on, so the first save asks (App Review Guidelines 2.4.5(i)).
+    @Test func theAppStoreEditionSavesOnlyToAFolderTheUserChose() throws {
+        let chosen = URL(filePath: "/Users/someone/Screenshots", directoryHint: .isDirectory)
+        #expect(CaptureCoordinator.saveFolder(path: nil, granted: nil, sandboxed: true) == nil)
+        #expect(CaptureCoordinator.saveFolder(path: "/tmp/elsewhere", granted: nil, sandboxed: true) == nil)
+        #expect(CaptureCoordinator.saveFolder(path: chosen.path, granted: chosen, sandboxed: true) == chosen)
+        #expect(CaptureCoordinator.saveFolder(path: "/tmp/elsewhere", granted: nil, sandboxed: false)?.path == "/tmp/elsewhere")
+        let desktop = try #require(CaptureCoordinator.saveFolder(path: nil, granted: nil, sandboxed: false))
+        #expect(desktop.lastPathComponent == "Desktop")
+    }
+
     @Test func areasAreCroppedFromTheFrozenDisplayInPixels() throws {
         let directory = try TestImages.temporaryDirectory()
         defer { cleanUp(directory) }

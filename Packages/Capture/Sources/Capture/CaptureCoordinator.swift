@@ -134,8 +134,8 @@ public final class CaptureCoordinator {
     }
 
     /// Writes `result` as PNG, JPEG or HEIC with its scale as DPI, and returns the file written. With `url` nil it
-    /// goes to the default folder (Settings → Capture, else the Desktop) named by the filename template; a directory
-    /// `url` gets a template name too; a file `url` picks the format from its extension.
+    /// goes to the default folder (`defaultFolder`) named by the filename template; a directory `url` gets a template
+    /// name too; a file `url` picks the format from its extension.
     @discardableResult
     public func save(_ result: CaptureResult, to url: URL?) throws -> URL {
         let (destination, format) = try destination(for: result, url: url)
@@ -228,7 +228,10 @@ public final class CaptureCoordinator {
             return (url, named)
         }
         let format = settings[CaptureSettings.format]
-        let folder = try AppPaths.ensureDirectory(url ?? defaultFolder)
+        guard let base = url ?? defaultFolder else {
+            throw OrielError.failed("Choose a folder for captures in Settings → Capture.")
+        }
+        let folder = try AppPaths.ensureDirectory(base)
         let name = FilenameTemplate.render(settings[CaptureSettings.filenameTemplate], context: FilenameTemplate.Context(result: result))
         let file = FilenameTemplate.uniqueURL(in: folder, baseName: name, fileExtension: format.fileExtension) {
             fileManager.fileExists(atPath: $0.path)
@@ -242,13 +245,22 @@ public final class CaptureCoordinator {
         return ImageEncoding.hdrHEICData(for: hdr, scale: result.scale)
     }
 
-    /// The folder captures are saved to: the one chosen in Settings, else the Desktop. The App Store edition's sandbox
-    /// reaches a chosen folder only through its bookmark and the Desktop not at all, so it falls back to Pictures/Oriel.
-    var defaultFolder: URL {
-        if Sandbox.isActive {
-            return grantedSaveFolder ?? picturesFolder
+    /// The folder captures are saved to (`saveFolder(path:granted:sandboxed:)`); nil in the App Store edition until the
+    /// user has chosen one, which the first save asks for.
+    var defaultFolder: URL? {
+        let sandboxed = Sandbox.isActive
+        let granted = sandboxed ? grantedSaveFolder : nil
+        return Self.saveFolder(path: settings[CaptureSettings.saveFolder], granted: granted, sandboxed: sandboxed)
+    }
+
+    /// The folder chosen in Settings (`path`), else the Desktop. The App Store edition's sandbox reaches only a folder
+    /// the user chose, through its bookmark (`granted`), and has no default: its container is not for the user's files,
+    /// and it has no entitlement for Pictures (App Review Guidelines 2.4.5(i), PLAN §19.1).
+    nonisolated static func saveFolder(path: String?, granted: URL?, sandboxed: Bool) -> URL? {
+        if sandboxed {
+            return granted
         }
-        if let path = settings[CaptureSettings.saveFolder] {
+        if let path {
             return URL(filePath: path, directoryHint: .isDirectory)
         }
         return FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
@@ -264,13 +276,5 @@ public final class CaptureCoordinator {
         let url = FolderBookmark.resolve(bookmark)
         resolvedSaveFolder = url.map { (bookmark, $0) }
         return url
-    }
-
-    /// Pictures/Oriel at its real path: in the sandbox the Pictures folder FileManager names is a link inside the
-    /// container, which the toasts and Finder would show.
-    private var picturesFolder: URL {
-        let pictures = (FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask).first
-            ?? FileManager.default.homeDirectoryForCurrentUser).resolvingSymlinksInPath()
-        return (try? AppPaths.ensureDirectory(pictures.appending(path: "Oriel", directoryHint: .isDirectory))) ?? pictures
     }
 }
