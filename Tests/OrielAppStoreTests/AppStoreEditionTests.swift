@@ -3,6 +3,7 @@ import Foundation
 import OrielCore
 import Permissions
 @testable import Recording
+import SharedUI
 import Testing
 
 /// The App Store edition, tested inside its own sandbox (PLAN §19): what the App Store's rules exclude is not in the
@@ -41,14 +42,21 @@ struct AppStoreEditionTests {
         #expect(!PermissionKind.accessibility.isRequired)
     }
 
-    /// Guideline 2.4.5(i): recordings go only to a folder the user chose, never into the container; there is none
-    /// until the user chooses one.
-    @Test func itSavesTheUsersFilesOutsideItsContainer() {
-        #expect(Entitlements.value(of: "com.apple.security.assets.pictures.read-write") as? Bool == true)
-        #expect(Entitlements.value(of: "com.apple.security.assets.movies.read-write") as? Bool == true)
+    /// Guideline 2.4.5(i): the user's files go only to folders the user chooses with the standard open panel, kept as
+    /// bookmarks; never into the container. No Pictures or Movies entitlement: App Review asked twice what they were
+    /// for, and a chosen folder needs neither.
+    @Test func itSavesOnlyWhereTheUserChooses() throws {
+        #expect(Entitlements.value(of: "com.apple.security.assets.pictures.read-write") == nil)
+        #expect(Entitlements.value(of: "com.apple.security.assets.movies.read-write") == nil)
+        #expect(Entitlements.value(of: "com.apple.security.files.user-selected.read-write") as? Bool == true)
+        #expect(Entitlements.value(of: "com.apple.security.files.bookmarks.app-scope") as? Bool == true)
         let container = NSHomeDirectory()
         #expect(container.contains("/Library/Containers/"), "the test host runs in the sandbox")
         #expect(RecordingOptions.folder(fromPath: "") == nil, "no recordings folder until the user chooses one")
+        // The folder panel starts in the user's own Movies folder, not the container's.
+        let movies = try #require(SaveFolderPanel.userFolder(named: "Movies")).path(percentEncoded: false)
+        #expect(!movies.hasPrefix(container), "\(movies)")
+        #expect(movies.hasSuffix("/Movies/") || movies.hasSuffix("/Movies"), "\(movies)")
     }
 
     /// The privacy manifest App Store Connect checks: no tracking, nothing collected, and a reason for each
