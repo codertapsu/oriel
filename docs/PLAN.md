@@ -1,6 +1,8 @@
 # Oriel — Technical Design and Implementation Plan
 
-**Version 2.13 · 2026-11-13 · Supersedes v2.12, v2.11, v2.10, v2.9, v2.8, v2.7, v2.6, v2.5, v2.4, v2.3, v2.2, v2.1, v2.0 (consolidated), the v1 research plan and the v2 addendum**
+**Version 2.14 · 2026-11-30 · Supersedes v2.13, v2.12, v2.11, v2.10, v2.9, v2.8, v2.7, v2.6, v2.5, v2.4, v2.3, v2.2, v2.1, v2.0 (consolidated), the v1 research plan and the v2 addendum**
+
+**Changes in 2.14** (release 1.0.0, `docs/reports/10-app-review-again.md`): App Review's second review of the App Store edition, on 2026-11-25, asked again how and where it uses `assets.pictures.read-write` and `assets.movies.read-write`, which it could not match to a feature, and asked for the minimum set of entitlements. The edition drops both. It saves captures and recordings only to folders the user chooses with the standard open panel (`SaveFolderPanel`): the first saved capture and the first recording ask, starting in Pictures and Movies, and Settings changes them. The folders are kept as security-scoped bookmarks; there is no default folder, and nothing goes to the container (§8.1, §19.1).
 
 **Changes in 2.13** (release 1.0.0, `docs/reports/09-app-review.md`): App Review's first review of the App Store edition, which rejected build 134 on 2026-11-12, asked for three things.
 - Guidelines 5.1.1(iv): the welcome window and Settings → Permissions now say Continue on the button that leads to macOS's request, mark no permission as required, and say where a permission can be changed only in Settings (§8.2).
@@ -1047,7 +1049,7 @@ Settings → General → Sync: **Sync settings through iCloud** (`app.syncSettin
 
 Activity Monitor needs no permission: `sysctl` and libproc read the user's own processes, `/bin/ps` is setuid root, and nettop needs none. Color Picker needs none either (the system loupe hands over only the clicked color), nor do the video editor and the file translation window.
 
-The Developer ID edition's Hardened Runtime entitlements: only `device.audio-input` and `device.camera`. No sandbox, no `disable-library-validation`, no JIT; settings sync adds no iCloud entitlement (§7.16). The App Store edition's (`App/AppStore/OrielAppStore.entitlements`): `app-sandbox`, `network.client`, `files.user-selected.read-write`, `files.bookmarks.app-scope`, `assets.pictures.read-write` (captures' default folder), `assets.movies.read-write` (recordings' default folder), `device.audio-input`, `device.camera` and `ubiquity-kvstore-identifier`. Accessibility cannot be granted to a sandboxed app, so that edition never asks for it (§19.1).
+The Developer ID edition's Hardened Runtime entitlements: only `device.audio-input` and `device.camera`. No sandbox, no `disable-library-validation`, no JIT; settings sync adds no iCloud entitlement (§7.16). The App Store edition's (`App/AppStore/OrielAppStore.entitlements`): `app-sandbox`, `network.client`, `files.user-selected.read-write`, `files.bookmarks.app-scope`, `device.audio-input`, `device.camera` and `ubiquity-kvstore-identifier`. It has no `assets.*` entitlement: captures and recordings go to folders the user chooses (§19.1). Accessibility cannot be granted to a sandboxed app, so that edition never asks for it (§19.1).
 
 ### 8.2 Onboarding
 
@@ -1402,7 +1404,8 @@ spctl -a -t open --context context:primary-signature -vv "dist/Oriel-${VERSION}.
 - [ ] The feature tour: a described page per feature and tool that opens its pane, Try It naming a real command, every Pro feature on a page; Help's items. **Verify:** `--filter 'FeatureTourTests|DockPresenceTests'` (app)
 - [ ] Consent before text leaves the Mac: only providers off the Mac need it, kept per provider and withdrawn in Settings; the headless path fails instead of asking. **Verify:** `swift test --package-path Packages/OrielTranslation --filter ProviderConsentTests`
 - [ ] Oriel's privacy, support and terms pages are live. **Verify:** `curl -sI https://codertapsu-web.web.app/oriel/{privacy,support,terms}` answers 200
-- [ ] App Review's first rejection is answered: the welcome window's buttons say Continue and mark nothing required, and recordings go to Movies/Oriel outside the container. **Verify:** `--filter 'PermissionListTests|PermissionKindTests'`; `xcodebuild test -scheme "Oriel App Store"` (`itSavesTheUsersFilesOutsideItsContainer`)
+- [ ] App Review's first rejection is answered: the welcome window's buttons say Continue and mark nothing required, and recordings stay out of the container. **Verify:** `--filter 'PermissionListTests|PermissionKindTests'`; `xcodebuild test -scheme "Oriel App Store"` (`itSavesOnlyWhereTheUserChooses`)
+- [ ] App Review's second request is answered: the App Store edition has no Pictures or Movies entitlement and asks once, with the standard open panel, where captures go and where recordings go. **Verify:** `swift test --package-path Packages/Capture --filter CaptureCoordinatorTests`; `swift test --package-path Packages/Recording --filter RecordingOptionsTests`; `xcodebuild test -scheme "Oriel App Store"` (`itSavesOnlyWhereTheUserChooses`)
 - [ ] Buying, restoring and pending purchases in a TestFlight build, and the tour and Pro pane on the installed App Store edition. **Verify:** manual (`docs/qa-checklists.md` items 49–53)
 
 
@@ -1570,9 +1573,9 @@ The Mac App Store requires the App Sandbox (Guidelines 2.4.5(i)), and Accessibil
 |---|---|
 | Permissions | `PermissionKind.available` leaves Accessibility out, and Screen Recording is the required one (§8.2) |
 | Scrolling capture | Manual: the user scrolls and Oriel adds each part once it settles; posting scroll events needs Accessibility |
-| Saving captures | To the folder chosen in Settings → Capture, kept as a security-scoped bookmark (`FolderBookmark`), else `Pictures/Oriel` (`assets.pictures.read-write`) at its real path, not through the container's link to it: the sandbox reaches neither the Desktop nor a folder it holds no bookmark for. The capture history, which lives in the container, offers no Show in Finder; Save to Folder saves a capture to the user's folder |
+| Saving captures | To the folder the user chooses: the first save asks with the standard open panel, starting in Pictures (`SaveFolderPanel`), and Settings → Capture changes it; it is kept as a security-scoped bookmark (`FolderBookmark`). There is no default folder: the sandbox reaches neither the Desktop nor Pictures, for which the edition has no entitlement, and the container is not for the user's files (Guidelines 2.4.5(i)). The capture history, which lives in the container, offers no Show in Finder; Save to Folder saves a capture to the user's folder |
 | Clipboard History | Choosing an item copies it and the toast says ⌘V; no Accessibility banner |
-| Recording | No keystroke display: it needs Accessibility. Recordings go to Movies/Oriel (`assets.movies.read-write`) at its real path, or to the folder chosen in Settings → Recording, kept as a bookmark: the container, where `AppPaths.recordings` lies in the sandbox, is not for the user's files (Guidelines 2.4.5(i)) |
+| Recording | No keystroke display: it needs Accessibility. Recordings go to the folder the user chooses: the first recording asks before anything is selected, starting in Movies, and Settings → Recording changes it; it is kept as a bookmark. There is no default folder: the container, where `AppPaths.recordings` lies in the sandbox, is not for the user's files (Guidelines 2.4.5(i)), and the edition has no entitlement for Movies |
 | Upload | No SFTP (`/usr/bin/sftp` and `~/.ssh` are out of reach); shared folders keep security-scoped bookmarks |
 | Disk Space Analyzer | Scans what the user allows: an open panel asks once for each drive or folder, and `FolderGrants` keeps the grants as bookmarks. No Read as Administrator, helper, local snapshots or simulator clean-up (root, `tmutil` and `xcrun` are out of reach); the administrator code is compiled in and unreachable, since every entry point checks `canReadAsAdministrator`. Clean Up asks to quit the apps that use a folder first, because the sandbox hides other apps' open files |
 | Settings sync | iCloud key-value storage only (§7.16) |

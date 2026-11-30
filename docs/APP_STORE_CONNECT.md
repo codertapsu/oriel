@@ -362,7 +362,7 @@ Terms of Use: https://codertapsu-web.web.app/oriel/terms
 
 > Oriel is a menu-bar utility: after it opens, its icon is in the menu bar at the top right, and Help → Oriel Feature Tour shows each tool. Screen & System Audio Recording is used only for the screenshots, recordings, on-screen translations and Screen Ruler measurements the user starts. The microphone and camera are used only in recordings, if the user turns them on. Translation runs on the Mac with Apple Translation and Apple Intelligence; the other providers (DeepL, Google Translate, OpenAI, Anthropic or the user's own server) need the user's own API key and ask the user's permission before the first request. Oriel Pro is a non-consumable in-app purchase; Settings → Oriel Pro lists what it adds and has Restore Purchases. Oriel has no account and no server.
 >
-> Entitlements: com.apple.security.assets.pictures.read-write saves screenshots to ~/Pictures/Oriel (Capture Area from the menu-bar menu, drag, then Command-S, or Save in the thumbnail); com.apple.security.assets.movies.read-write saves screen recordings to ~/Movies/Oriel (Record Area, then Control-Shift-R again to stop). Settings → Capture and Settings → Recording show those folders and let the user choose others.
+> Saving files: Oriel saves screenshots and screen recordings only to folders the user chooses with the standard Open panel. The first time a screenshot is saved (Capture Area from the menu-bar menu, drag, then Command-S, or Save in the thumbnail), Oriel asks where, starting in Pictures; the first recording (Record Area) asks the same way, starting in Movies. Oriel keeps the folders as security-scoped bookmarks, and Settings → Capture and Settings → Recording change them. The app has no Pictures or Movies entitlement. It never saves a screenshot or recording for the user in its container, which holds only Oriel's own data, such as the capture history.
 
 ## 11. Upload the build
 
@@ -478,6 +478,8 @@ This is the procedure that answered the first rejection, on 2026-11-13, with eac
 **7. Release the Developer ID edition from the same commit.** Cut the release as `docs/RELEASING.md` describes, at the commit the App Store build came from. The tag moves there, so both editions ship the same version and build number. The release script does not touch `dist/Oriel-AppStore.xcarchive`, so it can run before or after the upload.
 
 **If App Review only asks a question** and nothing needs fixing, skip parts 2 to 4 and 7: reply (part 5), then resubmit (part 6).
+
+**If App Review asks again about an entitlement** after a reply that explained it, the reviewer could not match it to something the app did in front of them. Explaining again starts another wait of about two weeks. Remove the entitlement if the app can do without it, and send a build without it, as the second review showed: on 2026-11-25 App Review asked again about `assets.pictures.read-write` and `assets.movies.read-write`, and the next build saved only to folders the user chooses (`docs/reports/10-app-review-again.md`).
 
 ## 14. After approval, and for later versions
 
