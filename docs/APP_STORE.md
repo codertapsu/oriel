@@ -33,7 +33,7 @@ The Mac App Store edition is the same app, sandboxed, built by the `OrielAppStor
    - age rating 4+;
    - the privacy policy URL.
 
-   Then the price, **Free**, and App Privacy, **Data Not Collected**.
+   Then the price, **Free**; availability, every country or region but China mainland, whose rules for AI features Oriel cannot meet; and App Privacy, **Data Not Collected**.
 6. **Oriel Pro:**
    - non-consumable, `com.codertapsu.oriel.pro`, US$10.00;
    - Family Sharing left off; once on, it can never be turned off;

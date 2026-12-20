@@ -10,7 +10,7 @@ Labels are as of November 2026, and Apple renames buttons now and then. When App
 
 ## The order, and where things stand
 
-| Step | What | Who can do it | Where | State on 2026-11-30 |
+| Step | What | Who can do it | Where | State on 2026-12-20 |
 |---|---|---|---|---|
 | 1 | The membership is active | Account Holder | developer.apple.com/account | Active; renewal date 2027-01-25 ([APPLE_ACCOUNT.md](APPLE_ACCOUNT.md)) |
 | 2 | Paid Apps agreement, tax forms, bank account | Account Holder | App Store Connect → Business | Done: the Paid Apps and Free Apps agreements are active until 2027-01-24; the tax forms and the bank account are active |
@@ -18,14 +18,15 @@ Labels are as of November 2026, and Apple renames buttons now and then. When App
 | 3.3 | App ID `com.codertapsu.oriel` with iCloud | Xcode, automatically | Certificates, Identifiers & Profiles | Done, by the first archive |
 | 3.4 | Signed archive | Anyone on the team | This Mac | 1.0.0 (148); 1.0.0 (141) and (134) before it |
 | 4 | Create the app record | Account Holder, Admin, App Manager | App Store Connect → Apps → + | Done: Oriel: Screenshot & Translate, Apple ID 6829796484 |
-| 5 | App Information: subtitle, category, age rating, privacy policy | Account Holder, Admin, App Manager | App Information | Done |
-| 6 | Pricing and Availability | Account Holder, Admin, App Manager | Pricing and Availability | Done |
+| 5 | App Information: subtitle, category, age rating, privacy policy | Account Holder, Admin, App Manager | App Information | Done; the two age rating questions added in December 2026 are answered with the next version |
+| 6 | Pricing and Availability | Account Holder, Admin, App Manager | Pricing and Availability | Done: Free; on 2026-12-20, availability in every country or region but China mainland (174) |
 | 7 | App Privacy | Account Holder, Admin, App Manager | App Privacy | Done |
-| 8 | Oriel Pro, the in-app purchase | Account Holder, Admin, App Manager, Developer, Marketing | Monetization → In-App Purchases | Done; Waiting for Review with the version |
+| 8 | Oriel Pro, the in-app purchase | Account Holder, Admin, App Manager, Developer, Marketing | Monetization → In-App Purchases | Approved on 2026-12-20 with the version |
 | 9, 10 | Screenshots, and the 1.0.0 version page: text, review information | Account Holder, Admin, App Manager, Marketing | macOS App → 1.0 | Done |
 | 11 | Upload the build | Anyone with the archive and the team in Xcode | `make appstore-upload`, or Xcode's Organizer | 1.0.0 (134); 1.0.0 (141) on 2026-11-13; 1.0.0 (148) on 2026-11-30 |
 | 12 | Test in TestFlight | Account Holder, Admin, App Manager | TestFlight | 1.0.0 (148) is there, Ready to Submit; run QA items 49–53 on it |
-| 13 | Submit for review, with Oriel Pro | Account Holder, Admin, App Manager | The version page | 1.0.0 (134) rejected on 2026-11-12; 1.0.0 (141) asked about again on 2026-11-25; 1.0.0 (148) resubmitted on 2026-11-30, Waiting for Review |
+| 13 | Submit for review, with Oriel Pro | Account Holder, Admin, App Manager | The version page | 1.0.0 (134) rejected on 2026-11-12; 1.0.0 (141) asked about again on 2026-11-25; 1.0.0 (148) resubmitted on 2026-11-30 and approved on 2026-12-20 |
+| 14 | Release, and check availability | Account Holder, Admin, App Manager | The version page; Pricing and Availability | Released on 2026-12-20 (**Ready for Distribution**); on sale once the countries read **Available**, within 24 hours |
 
 The step numbers are this guide's section numbers.
 
@@ -200,20 +201,45 @@ In the record: **General** → **App Information**.
    - no unrestricted web access: it is not a browser, and links open in the user's browser;
    - no user-generated content shared with others;
    - no messaging or chat;
+   - no shared location: Oriel never shares where the user is (**Shared Location**: **No**, a question added in December 2026);
    - no advertising.
 
    Click **Next**.
-2. **Content descriptions.** Answer **None** (or **No**) for every question: violence, sexual content, profanity, horror, drugs, gambling and contests, medical or wellness topics, and the rest. Click **Next**.
+2. **Content descriptions.** Answer **None** (or **No**) for every question: violence, sexual content, profanity, horror, drugs, gambling and contests, medical or wellness topics, and the rest. That includes **Dating and Relationships**: **No**, the other question added in December 2026. Click **Next**.
 3. **Age Categories and Override.** Choose **Not Applicable**: no override, and not Made for Kids.
 4. Click **Save**, and check that the calculated rating, global and per region, is **4+**.
+
+The questionnaire can be changed only while a version is editable (**Prepare for Submission**). With only a released version, App Information shows **View** instead of an edit button. Apple added **Shared Location** and **Dating and Relationships** in December 2026, and its notice says the answers "aren’t required until Jan 15, 2027, unless you are submitting a new app or updating other answers in that section". Answer both with the next version (`docs/reports/11-on-the-app-store.md`).
 
 ## 6. Pricing and Availability
 
 In the record: **Pricing and Availability**.
 
 1. **Price Schedule** → **Add Pricing** (or **Set Up Price**): base country or region **United States (USD)**, price **Free**, then **Next** and **Confirm**. Oriel itself is free; Oriel Pro is sold inside it (step 8).
-2. **Availability** → **Set Up Availability**: **All countries or regions** (the default), then **Confirm**.
+2. **App Availability** → **Set Up Availability**. Without this step the app is available nowhere, whatever the price schedule lists. A released version then shows "This app was removed from sale from the App Store", as happened on 2026-12-20.
+   1. Choose **Specific Countries or Regions**, then **Next**.
+   2. Click **All**, then untick **China mainland**: 174 of 175.
+   3. Leave **Make your app automatically available in all future App Store countries or regions** ticked, then click **Next**.
+   4. **Confirm** "Make app available in 174 countries or regions after releasing it?".
+   5. The countries read **Processing to Available**, then **Available**; Apple says changes appear on the App Store within 24 hours. China mainland reads **Not Available**.
 3. **Tax Category**: leave the default, App Store software.
+
+**Why not China mainland.** An app available there must declare, under **App Compliance**, whether it offers AI-generated content and features that need a Security Assessment. If it does, it must provide:
+- the approved filing of each model or algorithm with the Cyberspace Administration of China (CAC);
+- an authorization from each AI provider it relies on;
+- a Security Assessment report from the National Internet Security Management Service Platform.
+
+Oriel's translation providers (OpenAI, Anthropic, Google, DeepL, a local model, Apple's models) generate text, so the answer would be Yes, and none of these documents exists for Oriel.
+
+Apple's help page (<https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information>) says the declarations apply to apps available in China mainland. It also says "Select No … if they are disabled or geoblocked in China mainland", and that an app without them is still released everywhere else.
+
+So the two **App Compliance** rows for China mainland stay **Missing Info**, and their notices stay on the version page; neither blocks anything. To add China mainland later:
+- either obtain the filings and the assessment, answer **Yes** and attach them;
+- or turn the AI features off for China mainland, answer **No**, and meet China's other rules for apps;
+
+then tick China mainland under **Manage Availability**.
+
+**The EU Digital Services Act**, on the same **App Compliance** page, records the developer as a **non-trader**. Selling Oriel Pro may make you a trader under the Act, whose contact details Apple then shows on the EU product page. That is your call, and it is changed under **Business** → **Compliance**.
 
 ## 7. App Privacy
 
@@ -483,7 +509,8 @@ This is the procedure that answered App Review twice, on 2026-11-13 and 2026-11-
 
 ## 14. After approval, and for later versions
 
-- **Releasing:** with manual release, click **Release This Version**. The app appears in the store within about a day.
+- **Releasing:** with manual release, click **Release This Version**; the version reads **Ready for Distribution**. The app appears in the store within about a day, but only in the countries set under **App Availability** (step 6). Check there that they read **Available**. Its public page is <https://apps.apple.com/app/id6829796484>.
+- **The record's history:** **General** → **History** lists each status with its date and who set it.
 - **A new version:**
   1. You choose the version number; set `MARKETING_VERSION` in `project.yml`.
   2. Cut the release (`docs/RELEASING.md`), then `make appstore-archive` at the tag.
@@ -508,6 +535,7 @@ This is the procedure that answered App Review twice, on 2026-11-13 and 2026-11-
 | Categories | Utilities; Productivity |
 | Age rating | 4+ |
 | Price | Free |
+| Availability | 174 countries or regions: all but China mainland, and future ones automatically |
 | In-app purchase | Oriel Pro, non-consumable, `com.codertapsu.oriel.pro`, US$10.00, Family Sharing off |
 | Privacy | Data Not Collected; privacy policy <https://codertapsu-web.web.app/oriel/privacy> |
 | Support | <https://codertapsu-web.web.app/oriel/support> |
